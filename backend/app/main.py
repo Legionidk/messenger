@@ -1,23 +1,26 @@
-from fastapi import FastAPI, Depends
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import FastAPI
 
+from app.api.v1.router import api_router
 from app.core.config import settings
-from app.db.database import get_db
 
-app = FastAPI(title=settings.APP_NAME)
+app = FastAPI(
+    title=settings.APP_NAME,
+    version="1.0.0",
+    description="Realtime Messenger API",
+)
+
+app.include_router(api_router)
 
 
 @app.get("/")
 async def root():
-    return {"message": "Messenger API is running!", "status": "ok"}
+    return {
+        "message": "Messenger API is running",
+    }
 
 
 @app.get("/health")
-async def health(db: AsyncSession = Depends(get_db)):
-    await db.execute(text("SELECT 1"))
-
+async def health_check():
     return {
-        "status": "healthy",
-        "database": "connected",
+        "status": "ok",
     }
