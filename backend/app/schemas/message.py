@@ -1,0 +1,14 @@
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict
+
+from app.schemas.user import UserSearchResponse
+
+
+class MessageResponse(BaseModel):
+    id: int
+    content: str
+    created_at: datetime
+    sender: UserSearchResponse
+
+    model_config = ConfigDict(from_attributes=True)
