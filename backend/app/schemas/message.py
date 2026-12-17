@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.user import UserSearchResponse
 
@@ -12,3 +12,7 @@ class MessageResponse(BaseModel):
     sender: UserSearchResponse
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class MessageCreate(BaseModel):
+    content: str = Field(min_length=1, max_length=5000)
