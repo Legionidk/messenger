@@ -3,7 +3,7 @@ import * as types from "../types/auth";
 
 const loginFn = async ({ username, password }: types.AuthRequest) => {
     return fetcher<types.LoginResponse>({
-        path: "/login",
+        path: "/auth/login",
         method: "post",
         headers: {
             "Content-Type": "application/json",
@@ -14,7 +14,7 @@ const loginFn = async ({ username, password }: types.AuthRequest) => {
 
 const registerFn = async ({ username, password }: types.AuthRequest) => {
     return fetcher<types.User>({
-        path: "/register",
+        path: "/auth/register",
         method: "post",
         headers: {
             "Content-Type": "application/json",
@@ -25,7 +25,7 @@ const registerFn = async ({ username, password }: types.AuthRequest) => {
 
 const meFn = async ({ accessToken }: { accessToken: string }) => {
     return fetcher<types.User>({
-        path: "/me",
+        path: "/auth/me",
         method: "get",
         headers: {
             "Content-Type": "application/json",
