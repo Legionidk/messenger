@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -37,6 +38,8 @@ function RouteComponent() {
     const navigate = Route.useNavigate();
     const auth = useAuth();
 
+    const [shouldNavigate, setShouldNavigate] = useState(false);
+
     const { error, isPending, mutate } = useMutation<
         LoginResponse,
         ApiError,
@@ -45,9 +48,15 @@ function RouteComponent() {
         mutationFn: apiClient.auth.login,
         onSuccess: (result) => {
             auth.login(result.user, result.access_token);
-            navigate({ to: "/" });
+            setShouldNavigate(true);
         },
     });
+
+    useEffect(() => {
+        if (shouldNavigate && auth.accessToken && auth.user) {
+            navigate({ to: "/" });
+        }
+    }, [shouldNavigate, auth.accessToken, auth.user, navigate]);
 
     return (
         <section className="flex min-h-dvh items-center justify-center p-4">
