@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { AuthProvider, useAuth } from "./auth";
 import { routeTree } from "./routeTree.gen";
+import "./index.css";
 
 declare module "@tanstack/react-router" {
     interface Register {
@@ -28,6 +29,8 @@ function AppRouter() {
 }
 
 const rootElement = document.getElementById("root")!;
+rootElement.classList = "bg-primary text-primary-foreground min-h-dvh"
+
 if (!rootElement.innerHTML) {
     const root = ReactDOM.createRoot(rootElement);
     root.render(
