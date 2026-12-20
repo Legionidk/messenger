@@ -12,6 +12,7 @@ import { ChatWindow } from "@/components/messenger/chat-window";
 
 export const Route = createFileRoute("/")({
     component: RouteComponent,
+
     beforeLoad: async ({ context }) => {
         const user = await context.auth.ensureUser();
 

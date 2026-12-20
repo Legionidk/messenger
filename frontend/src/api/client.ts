@@ -4,6 +4,7 @@ import type {
     ChatListItem,
     CreateChatResponse,
     UserSearchResult,
+    Message,
 } from "@/types/chat";
 
 // auth
@@ -63,6 +64,22 @@ const createChatFn = async ({
     });
 };
 
+const getMessagesFn = async ({
+    accessToken,
+    chatId,
+}: {
+    accessToken: string;
+    chatId: number;
+}) => {
+    return fetcher<Message[]>({
+        path: `/chats/${chatId}/messages`,
+        method: "get",
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+        },
+    });
+};
+
 // users
 const searchUserFn = async ({
     accessToken,
@@ -92,6 +109,7 @@ export default {
     chats: {
         list: getChatsFn,
         create: createChatFn,
+        messages: getMessagesFn,
     },
     users: {
         search: searchUserFn,
