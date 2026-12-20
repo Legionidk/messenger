@@ -1,6 +1,12 @@
 import fetcher from "./fetcher";
 import type { AuthRequest, LoginResponse, User } from "@/types/auth";
+import type {
+    ChatListItem,
+    CreateChatResponse,
+    UserSearchResult,
+} from "@/types/chat";
 
+// auth
 const loginFn = async (data: AuthRequest) => {
     return fetcher<LoginResponse>({
         path: "/auth/login",
@@ -27,10 +33,67 @@ const meFn = async ({ accessToken }: { accessToken: string }) => {
     });
 };
 
+// chats
+const getChatsFn = async ({ accessToken }: { accessToken: string }) => {
+    return fetcher<ChatListItem[]>({
+        path: "/chats",
+        method: "get",
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+        },
+    });
+};
+
+const createChatFn = async ({
+    accessToken,
+    userId,
+}: {
+    accessToken: string;
+    userId: number;
+}) => {
+    return fetcher<CreateChatResponse>({
+        path: "/chats",
+        method: "post",
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+            user_id: userId,
+        }),
+    });
+};
+
+// users
+const searchUserFn = async ({
+    accessToken,
+    query,
+}: {
+    accessToken: string;
+    query: string;
+}) => {
+    return fetcher<UserSearchResult[]>({
+        path: "/users/search",
+        method: "get",
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+        },
+        searchParams: {
+            q: query,
+        },
+    });
+};
+
 export default {
     auth: {
         me: meFn,
         login: loginFn,
         register: registerFn,
+    },
+    chats: {
+        list: getChatsFn,
+        create: createChatFn,
+    },
+    users: {
+        search: searchUserFn,
     },
 };
