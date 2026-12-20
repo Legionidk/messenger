@@ -14,7 +14,8 @@ import {
 
 import apiClient from "../api/client";
 import { useAuth } from "@/auth";
-import type { AuthRequest, LoginResponse, AuthError } from "../types/auth";
+import type { AuthRequest, LoginResponse } from "../types/auth";
+import { ApiError } from "@/api/fetcher";
 
 export const Route = createFileRoute("/login")({
     component: RouteComponent,
@@ -39,7 +40,7 @@ function RouteComponent() {
 
     const { error, isPending, mutate } = useMutation<
         LoginResponse,
-        AuthError,
+        ApiError,
         AuthRequest
     >({
         mutationFn: apiClient.auth.login,
@@ -64,9 +65,8 @@ function RouteComponent() {
                     <p className="text-2xl font-bold">Вход</p>
 
                     {error && (
-                        <p className="text-destructive">
-                            Внутренняя ошибка сервера: проверьте корректность
-                            введенных данных
+                        <p className="text-destructive text-sm">
+                            {error.message}
                         </p>
                     )}
 

@@ -1,34 +1,27 @@
 import fetcher from "./fetcher";
-import * as types from "../types/auth";
+import type { AuthRequest, LoginResponse, User } from "@/types/auth";
 
-const loginFn = async ({ username, password }: types.AuthRequest) => {
-    return fetcher<types.LoginResponse>({
+const loginFn = async (data: AuthRequest) => {
+    return fetcher<LoginResponse>({
         path: "/auth/login",
         method: "post",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify(data),
     });
 };
 
-const registerFn = async ({ username, password }: types.AuthRequest) => {
-    return fetcher<types.User>({
+const registerFn = async (data: AuthRequest) => {
+    return fetcher<User>({
         path: "/auth/register",
         method: "post",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify(data),
     });
 };
 
 const meFn = async ({ accessToken }: { accessToken: string }) => {
-    return fetcher<types.User>({
+    return fetcher<User>({
         path: "/auth/me",
         method: "get",
         headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${accessToken}`,
         },
     });

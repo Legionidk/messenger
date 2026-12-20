@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/field";
 
 import apiClient from "../api/client";
-import type { AuthRequest, AuthError, User } from "../types/auth";
+import type { AuthRequest, User } from "../types/auth";
+import { ApiError } from "@/api/fetcher";
 
 export const Route = createFileRoute("/register")({
     component: RouteComponent,
@@ -37,12 +38,15 @@ function RouteComponent() {
 
     const { error, isPending, mutate } = useMutation<
         User,
-        AuthError,
+        ApiError,
         AuthRequest
     >({
         mutationFn: apiClient.auth.register,
         onSuccess: (_result) => {
-            toast.add({type: "success", description: "Вы успешно зарегистрировались."})
+            toast.add({
+                type: "success",
+                description: "Вы успешно зарегистрировались.",
+            });
             navigate({ to: "/login" });
         },
     });
@@ -62,8 +66,8 @@ function RouteComponent() {
                     <p className="text-2xl font-bold">Регистрация</p>
 
                     {error && (
-                        <p className="text-destructive">
-                            Внутренняя ошибка сервера
+                        <p className="text-destructive text-sm">
+                            {error.message}
                         </p>
                     )}
 

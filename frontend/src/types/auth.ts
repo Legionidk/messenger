@@ -14,13 +14,3 @@ export type AuthRequest = {
     username: string;
     password: string;
 };
-
-export type AuthError = {
-    detail: {
-        loc: [string, number];
-        msg: string;
-        type: string;
-        input: string;
-        ctx: {};
-    };
-};

@@ -31,7 +31,7 @@ function AppRouter() {
 }
 
 const rootElement = document.getElementById("root")!;
-rootElement.classList = "min-h-dvh"
+rootElement.className = "min-h-dvh"
 
 if (!rootElement.innerHTML) {
     const root = ReactDOM.createRoot(rootElement);

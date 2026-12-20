@@ -1,14 +1,13 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
-import * as types from "./types/auth";
+import type { User } from "./types/auth";
 import apiClient from "./api/client";
+import { ApiError } from "./api/fetcher";
 
 const storageKey = "messenger__access_token";
 const authQueryKey = ["auth", "user"] as const;
-
-type User = types.User;
 
 export type AuthState = {
     accessToken: string | null;
@@ -32,19 +31,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
         localStorage.getItem(storageKey),
     );
 
-    const { data, isLoading } = useQuery({
-        queryKey: [...authQueryKey, accessToken],
+    const queryKey = [...authQueryKey, accessToken];
+
+    const { data, isLoading, error, refetch } = useQuery<User>({
+        queryKey,
         queryFn: () => apiClient.auth.me({ accessToken: accessToken! }),
         enabled: Boolean(accessToken),
         retry: false,
+        staleTime: 5 * 60 * 1000,
     });
-
-    const login = (user: User, accessToken: string) => {
-        localStorage.setItem(storageKey, accessToken);
-        setAccessToken(accessToken);
-
-        queryClient.setQueryData([...authQueryKey, accessToken], { user });
-    };
 
     const logout = () => {
         localStorage.removeItem(storageKey);
@@ -55,18 +50,48 @@ export function AuthProvider({ children }: AuthProviderProps) {
         });
     };
 
+    useEffect(() => {
+        if (error instanceof ApiError && error.status === 401) {
+            logout();
+        }
+    }, [error]);
+
+    const login = (user: User, token: string) => {
+        localStorage.setItem(storageKey, token);
+        setAccessToken(token);
+
+        queryClient.setQueryData([...authQueryKey, token], user);
+    };
+
     const ensureUser = async (): Promise<User | null> => {
         if (!accessToken) {
             return null;
         }
 
-        const result = await queryClient.query({
-            queryKey: [...authQueryKey, accessToken],
-            queryFn: () => apiClient.auth.me({ accessToken }),
-            staleTime: "static",
-        });
+        try {
+            const result = await refetch();
 
-        return result;
+            if (result.isError) {
+                if (
+                    result.error instanceof ApiError &&
+                    result.error.status === 401
+                ) {
+                    logout();
+                    return null;
+                }
+
+                throw result.error;
+            }
+
+            return result.data ?? null;
+        } catch (error) {
+            if (error instanceof ApiError && error.status === 401) {
+                logout();
+                return null;
+            }
+
+            throw error;
+        }
     };
 
     return (
