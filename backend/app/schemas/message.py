@@ -10,6 +10,7 @@ class MessageResponse(BaseModel):
     content: str
     created_at: datetime
     sender: UserSearchResponse
+    is_read: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 

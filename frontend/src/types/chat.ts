@@ -28,6 +28,7 @@ export type Message = {
     content: string;
     created_at: string;
     sender: ChatParticipant;
+    is_read: boolean;
 };
 
 export type IncomingWebSocketMessage = {
@@ -42,7 +43,14 @@ export type IncomingWebSocketMessage = {
 export type NewMessageNotification = {
     type: "new_message";
     chat_id: number;
-    message: Message;
+    message: Omit<Message, "is_read">;
+};
+
+export type ReadReceiptNotification = {
+    type: "read_receipt";
+    chat_id: number;
+    user_id: number;
+    last_read_message_id: number;
 };
 
 export type WebSocketErrorMessage = {

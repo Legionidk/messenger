@@ -4,7 +4,6 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.models import chat
 from app.models.chat import Chat
 from app.models.chat_participant import ChatParticipant
 from app.models.message import Message
@@ -16,7 +15,7 @@ async def get_chat_messages(
     user_id: int,
     limit: int = 50,
     offset: int = 0,
-) -> list[Message]:
+) -> list[dict]:
     access_result = await db.execute(
         select(ChatParticipant.id)
         .where(
@@ -29,6 +28,13 @@ async def get_chat_messages(
     if access_result.scalar_one_or_none() is None:
         raise LookupError("Chat not found")
 
+    other_read_message_id = await db.scalar(
+        select(ChatParticipant.last_read_message_id).where(
+            ChatParticipant.chat_id == chat_id,
+            ChatParticipant.user_id != user_id,
+        )
+    )
+
     result = await db.execute(
         select(Message)
         .where(Message.chat_id == chat_id)
@@ -38,7 +44,22 @@ async def get_chat_messages(
         .limit(limit)
     )
 
-    return list(result.scalars().all())
+    messages = result.scalars().all()
+
+    return [
+        {
+            "id": message.id,
+            "content": message.content,
+            "created_at": message.created_at,
+            "sender": message.sender,
+            "is_read": (
+                message.sender_id == user_id
+                and other_read_message_id is not None
+                and message.id <= other_read_message_id
+            ),
+        }
+        for message in messages
+    ]
 
 
 async def create_message(
@@ -76,7 +97,7 @@ async def mark_chat_read(
     db: AsyncSession,
     chat_id: int,
     user_id: int,
-) -> None:
+) -> int | None:
     result = await db.execute(
         select(ChatParticipant).where(
             ChatParticipant.chat_id == chat_id,
@@ -100,3 +121,5 @@ async def mark_chat_read(
         participant.last_read_message_id = latest_message_id
 
     await db.commit()
+
+    return latest_message_id

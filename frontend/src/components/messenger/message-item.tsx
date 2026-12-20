@@ -1,3 +1,5 @@
+import { Check, CheckCheck } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 import type { Message } from "@/types/chat";
 
@@ -45,16 +47,30 @@ export function MessageItem({ message, isOwn }: MessageItemProps) {
                     {message.content}
                 </p>
 
-                <p
+                <div
                     className={cn(
-                        "mt-1 text-right text-[10px]",
+                        "mt-1 flex items-center justify-end gap-1",
+                        "text-[10px]",
                         isOwn
                             ? "text-primary-foreground/70"
                             : "text-muted-foreground",
                     )}
                 >
-                    {formatMessageTime(message.created_at)}
-                </p>
+                    <span>{formatMessageTime(message.created_at)}</span>
+
+                    {isOwn &&
+                        (message.is_read ? (
+                            <CheckCheck
+                                className="size-3.5 text-sky-300"
+                                aria-label="Прочитано"
+                            />
+                        ) : (
+                            <Check
+                                className="size-3.5"
+                                aria-label="Отправлено"
+                            />
+                        ))}
+                </div>
             </div>
         </div>
     );

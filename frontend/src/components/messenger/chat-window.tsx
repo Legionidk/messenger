@@ -138,6 +138,7 @@ export function ChatWindow({ chat }: ChatWindowProps) {
                     content: data.content,
                     created_at: data.created_at,
                     sender: data.sender,
+                    is_read: false,
                 };
 
                 queryClient.setQueryData<Message[]>(
