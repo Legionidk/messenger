@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { formatChatDate } from "@/lib/date";
 import type { ChatListItem as Chat } from "@/types/chat";
 
 type ChatListItemProps = {
@@ -6,31 +7,6 @@ type ChatListItemProps = {
     selected: boolean;
     onClick: () => void;
 };
-
-function formatTime(date: string | null) {
-    if (!date) return "";
-
-    const value = new Date(date);
-
-    if (Number.isNaN(value.getTime())) return "";
-
-    const now = new Date();
-
-    const isToday =
-        value.getDate() === now.getDate() &&
-        value.getMonth() === now.getMonth() &&
-        value.getFullYear() === now.getFullYear();
-
-    return isToday
-        ? value.toLocaleTimeString("ru-RU", {
-              hour: "2-digit",
-              minute: "2-digit",
-          })
-        : value.toLocaleDateString("ru-RU", {
-              day: "2-digit",
-              month: "2-digit",
-          });
-}
 
 export function ChatListItem({ chat, selected, onClick }: ChatListItemProps) {
     const username = chat.participant.username;
@@ -56,7 +32,7 @@ export function ChatListItem({ chat, selected, onClick }: ChatListItemProps) {
 
                     <div className="flex shrink-0 items-center gap-2">
                         <span className="text-xs text-muted-foreground">
-                            {formatTime(
+                            {formatChatDate(
                                 chat.last_message_at ?? chat.created_at,
                             )}
                         </span>

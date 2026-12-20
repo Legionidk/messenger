@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import AsyncSessionLocal
+from app.core.time import to_utc
 from app.models.chat_participant import ChatParticipant
 from app.models.message import Message
 from app.schemas.message import MessageCreate
@@ -70,7 +71,7 @@ async def chat_websocket(websocket: WebSocket, chat_id: int):
                     "id": message.id,
                     "chat_id": message.chat_id,
                     "content": message.content,
-                    "created_at": message.created_at.isoformat(),
+                    "created_at": to_utc(message.created_at).isoformat(),
                     "sender": {
                         "id": message.sender.id,
                         "username": message.sender.username,
@@ -95,7 +96,7 @@ async def chat_websocket(websocket: WebSocket, chat_id: int):
                     "message": {
                         "id": message.id,
                         "content": message.content,
-                        "created_at": message.created_at.isoformat(),
+                        "created_at": to_utc(message.created_at).isoformat(),
                         "sender": {
                             "id": message.sender_id,
                             "username": message.sender.username,

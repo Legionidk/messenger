@@ -1,25 +1,13 @@
 import { Check, CheckCheck } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { formatMessageTime } from "@/lib/date";
 import type { Message } from "@/types/chat";
 
 type MessageItemProps = {
     message: Message;
     isOwn: boolean;
 };
-
-function formatMessageTime(date: string) {
-    const value = new Date(date);
-
-    if (Number.isNaN(value.getTime())) {
-        return "";
-    }
-
-    return value.toLocaleTimeString("ru-RU", {
-        hour: "2-digit",
-        minute: "2-digit",
-    });
-}
 
 export function MessageItem({ message, isOwn }: MessageItemProps) {
     return (
