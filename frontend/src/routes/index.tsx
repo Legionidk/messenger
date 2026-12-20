@@ -6,7 +6,6 @@ export const Route = createFileRoute("/")({
         const user = await context.auth.ensureUser();
 
         if (!user) {
-            console.log(Boolean(user));
             throw redirect({ to: "/login" });
         }
     },

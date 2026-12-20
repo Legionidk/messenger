@@ -15,6 +15,12 @@ export type AuthRequest = {
     password: string;
 };
 
-export type ResponseError = {
-    detail: string;
+export type AuthError = {
+    detail: {
+        loc: [string, number];
+        msg: string;
+        type: string;
+        input: string;
+        ctx: {};
+    };
 };

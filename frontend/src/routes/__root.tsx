@@ -2,6 +2,7 @@ import * as React from "react";
 import { Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 
 import type { AuthState } from "../auth";
+import { Toaster } from "@/components/ui/toast";
 
 type RouterContext = {
     auth: AuthState;
@@ -15,6 +16,7 @@ function RootComponent() {
     return (
         <React.Fragment>
             <Outlet />
+            <Toaster />
         </React.Fragment>
     );
 }
