@@ -24,5 +24,6 @@ class ChatListItem(BaseModel):
 
     participant: UserSearchResponse
     last_message: str | None
+    unread_count: int = 0
 
     model_config = ConfigDict(from_attributes=True)

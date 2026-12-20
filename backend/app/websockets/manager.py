@@ -29,7 +29,7 @@ class ConnectionManager:
             try:
                 await connection.send_json(message)
             except Exception:
-                disconnected.append(connections)
+                disconnected.append(connection)
 
         for connection in disconnected:
             self.disconnect(chat_id, connection)

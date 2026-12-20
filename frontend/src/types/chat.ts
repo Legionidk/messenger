@@ -9,6 +9,7 @@ export type ChatListItem = {
     last_message_at: string | null;
     participant: ChatParticipant;
     last_message: string | null;
+    unread_count: number;
 };
 
 export type UserSearchResult = {
@@ -36,6 +37,12 @@ export type IncomingWebSocketMessage = {
     content: string;
     created_at: string;
     sender: ChatParticipant;
+};
+
+export type NewMessageNotification = {
+    type: "new_message";
+    chat_id: number;
+    message: Message;
 };
 
 export type WebSocketErrorMessage = {

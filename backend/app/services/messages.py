@@ -4,6 +4,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.models import chat
 from app.models.chat import Chat
 from app.models.chat_participant import ChatParticipant
 from app.models.message import Message
@@ -69,3 +70,33 @@ async def create_message(
     )
 
     return result.scalar_one()
+
+
+async def mark_chat_read(
+    db: AsyncSession,
+    chat_id: int,
+    user_id: int,
+) -> None:
+    result = await db.execute(
+        select(ChatParticipant).where(
+            ChatParticipant.chat_id == chat_id,
+            ChatParticipant.user_id == user_id,
+        )
+    )
+
+    participant = result.scalar_one_or_none()
+
+    if participant is None:
+        raise LookupError("Chat not found")
+
+    latest_message_id = await db.scalar(
+        select(Message.id)
+        .where(Message.chat_id == chat_id)
+        .order_by(Message.id.desc())
+        .limit(1)
+    )
+
+    if latest_message_id is not None:
+        participant.last_read_message_id = latest_message_id
+
+    await db.commit()

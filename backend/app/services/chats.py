@@ -85,8 +85,27 @@ async def get_user_chats(
         .scalar_subquery()
     )
 
+    unread_count = (
+        select(func.count(Message.id))
+        .where(
+            Message.chat_id == Chat.id,
+            Message.sender_id != current_user_id,
+            Message.id
+            > func.coalesce(
+                ChatParticipant.last_read_message_id,
+                0,
+            ),
+        )
+        .correlate(Chat, ChatParticipant)
+        .scalar_subquery()
+    )
+
     query = (
-        select(Chat, latest_message.label("last_message"))
+        select(
+            Chat,
+            latest_message.label("last_message"),
+            unread_count.label("unread_count"),
+        )
         .join(ChatParticipant)
         .where(ChatParticipant.user_id == current_user_id)
         .options(selectinload(Chat.participants).joinedload(ChatParticipant.user))
@@ -100,7 +119,7 @@ async def get_user_chats(
 
     chats = []
 
-    for chat, last_message in result.all():
+    for chat, last_message, unread in result.all():
         other_participant = next(
             (
                 participant.user
@@ -120,6 +139,7 @@ async def get_user_chats(
                 "last_message_at": chat.last_message_at,
                 "participant": other_participant,
                 "last_message": last_message,
+                "unread_count": unread,
             }
         )
 

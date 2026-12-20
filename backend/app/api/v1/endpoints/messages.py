@@ -1,10 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status, Response
 
 from app.api.deps import CurrentUser, DatabaseSession
 from app.schemas.message import MessageResponse
-from app.services.messages import get_chat_messages
+from app.services.messages import get_chat_messages, mark_chat_read
 
 router = APIRouter(prefix="/chats", tags=["Messages"])
 
@@ -30,3 +30,24 @@ async def get_messages(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(error),
         ) from error
+
+
+@router.post("/{chat_id}/read", status_code=status.HTTP_204_NO_CONTENT)
+async def read_chat(
+    chat_id: int,
+    db: DatabaseSession,
+    current_user: CurrentUser,
+):
+    try:
+        await mark_chat_read(
+            db=db,
+            chat_id=chat_id,
+            user_id=current_user.id,
+        )
+    except LookupError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error),
+        ) from error
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -34,6 +34,7 @@ function formatTime(date: string | null) {
 
 export function ChatListItem({ chat, selected, onClick }: ChatListItemProps) {
     const username = chat.participant.username;
+    const unreadCount = chat.unread_count ?? 0;
 
     return (
         <button
@@ -53,9 +54,22 @@ export function ChatListItem({ chat, selected, onClick }: ChatListItemProps) {
                 <div className="flex items-center justify-between gap-2">
                     <span className="truncate font-medium">{username}</span>
 
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                        {formatTime(chat.last_message_at ?? chat.created_at)}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-2">
+                        <span className="text-xs text-muted-foreground">
+                            {formatTime(
+                                chat.last_message_at ?? chat.created_at,
+                            )}
+                        </span>
+
+                        {unreadCount > 0 && (
+                            <span
+                                aria-label={`${unreadCount} непрочитанных сообщений`}
+                                className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground"
+                            >
+                                {unreadCount > 99 ? "99+" : unreadCount}
+                            </span>
+                        )}
+                    </div>
                 </div>
 
                 <p className="mt-1 truncate text-sm text-muted-foreground">

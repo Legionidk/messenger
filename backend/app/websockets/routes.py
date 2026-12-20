@@ -6,10 +6,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import AsyncSessionLocal
 from app.models.chat_participant import ChatParticipant
+from app.models.message import Message
 from app.schemas.message import MessageCreate
 from app.services.messages import create_message
 from app.websockets.auth import get_websocket_user
 from app.websockets.manager import manager
+from app.websockets.notification_manager import notification_manager
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +77,32 @@ async def chat_websocket(websocket: WebSocket, chat_id: int):
                     },
                 }
 
+                participant_result = await db.execute(
+                    select(ChatParticipant.user_id).where(
+                        ChatParticipant.chat_id == chat_id
+                    )
+                )
+
+                participant_ids = list(participant_result.scalars().all())
+
             await manager.broadcast(chat_id, response)
+
+            await notification_manager.broadcast_to_users(
+                participant_ids,
+                {
+                    "type": "new_message",
+                    "chat_id": chat_id,
+                    "message": {
+                        "id": message.id,
+                        "content": message.content,
+                        "created_at": message.created_at.isoformat(),
+                        "sender": {
+                            "id": message.sender_id,
+                            "username": message.sender.username,
+                        },
+                    },
+                },
+            )
 
     except WebSocketDisconnect:
         manager.disconnect(chat_id, websocket)

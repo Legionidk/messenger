@@ -80,6 +80,22 @@ const getMessagesFn = async ({
     });
 };
 
+const markChatReadFn = async ({
+    accessToken,
+    chatId,
+}: {
+    accessToken: string;
+    chatId: number;
+}) => {
+    return fetcher<void>({
+        path: `/chats/${chatId}/read`,
+        method: "post",
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+        },
+    });
+};
+
 // users
 const searchUserFn = async ({
     accessToken,
@@ -110,6 +126,7 @@ export default {
         list: getChatsFn,
         create: createChatFn,
         messages: getMessagesFn,
+        markRead: markChatReadFn,
     },
     users: {
         search: searchUserFn,
